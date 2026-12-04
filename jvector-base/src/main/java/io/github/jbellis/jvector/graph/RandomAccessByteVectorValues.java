@@ -66,7 +66,7 @@ public interface RandomAccessByteVectorValues extends VectorValues<ByteSequence<
         }
 
         if (this instanceof AutoCloseable) {
-            VectorValues.LOG.warning("VectorValues is shared and implements AutoCloseable; close the supplier returned by threadLocalSupplier() to release per-thread copies");
+            VectorValues.LOG.warn("VectorValues is shared and implements AutoCloseable; close the supplier returned by threadLocalSupplier() to release per-thread copies");
         }
         var tl = ExplicitThreadLocal.withInitial(this::copy);
         return new ThreadLocalCopies<>(tl);

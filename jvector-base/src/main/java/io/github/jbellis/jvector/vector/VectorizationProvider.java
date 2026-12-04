@@ -25,6 +25,8 @@
 package io.github.jbellis.jvector.vector;
 
 import io.github.jbellis.jvector.vector.types.VectorTypeSupport;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.lang.Runtime.Version;
 import java.lang.reflect.Constructor;
@@ -33,7 +35,6 @@ import java.security.AccessController;
 import java.security.PrivilegedAction;
 import java.util.Locale;
 import java.util.Objects;
-import java.util.logging.Logger;
 
 
 /**
@@ -70,7 +71,7 @@ public abstract class VectorizationProvider {
 
   // *** Lookup mechanism: ***
 
-  protected static final Logger LOG = Logger.getLogger(VectorizationProvider.class.getName());
+  protected static final Logger LOG = LoggerFactory.getLogger(VectorizationProvider.class);
 
   /** The minimal version of Java that has the bugfix for JDK-8301190. */
   private static final Version VERSION_JDK8301190_FIXED = Version.parse("20.0.2");
@@ -108,20 +109,20 @@ public abstract class VectorizationProvider {
     if (runtimeVersion >= 20) {
       // is locale sane (only buggy in Java 20)
       if (isAffectedByJDK8301190()) {
-        LOG.warning(
-            "Java runtime is using a buggy default locale; Java vector incubator API can't be enabled: "
-                + Locale.getDefault());
+        LOG.warn(
+            "Java runtime is using a buggy default locale; Java vector incubator API can't be enabled: {}",
+            Locale.getDefault());
         return new DefaultVectorizationProvider();
       }
       // is the incubator module present and readable (JVM providers may to exclude them or it is
       // build with jlink)
       if (!vectorModulePresentAndReadable()) {
-        LOG.warning(
+        LOG.warn(
             "Java vector incubator module is not readable. For optimal vector performance, pass '--add-modules jdk.incubator.vector' to enable Vector API.");
         return new DefaultVectorizationProvider();
       }
       if (!testMode && isClientVM()) {
-        LOG.warning("C2 compiler is disabled; Java vector incubator API can't be enabled");
+        LOG.warn("C2 compiler is disabled; Java vector incubator API can't be enabled");
         return new DefaultVectorizationProvider();
       }
 
@@ -139,19 +140,19 @@ public abstract class VectorizationProvider {
             String isa = (String) support.getClass().getMethod("getActiveIsa").invoke(support);
             LOG.info("Native Vector API enabled. Using NativeVectorizationProvider.");
             String maxIsa = (String) support.getClass().getMethod("getMaxIsaEnv").invoke(support);
-            LOG.info("Highway ISA tier: " + isa + ", Env variable JVECTOR_MAX_ISA: " + (maxIsa != null ? maxIsa : "(not set)"));
+            LOG.info("Highway ISA tier: {}, Env variable JVECTOR_MAX_ISA: {}", isa, maxIsa != null ? maxIsa : "(not set)");
           } catch (Exception e) {
             LOG.info("Native Vector API enabled. Using NativeVectorizationProvider. (Unable to determine Highway ISA tier)");
           }
           return provider;
         } catch (UnsupportedOperationException uoe) {
-          LOG.warning("Native vector API was not enabled. " + uoe.getMessage());
+          LOG.warn("Native vector API was not enabled. {}", uoe.getMessage());
         } catch (ClassNotFoundException e) {
-          LOG.fine("Native vector provider is not on the classpath; trying the Java Vector API.");
+          LOG.debug("Native vector provider is not on the classpath; trying the Java Vector API.");
         } catch (InvocationTargetException e) {
           // unwrap, check for UnsupportedOperationException
           if (e.getCause() instanceof UnsupportedOperationException) {
-            LOG.warning("Native vector API was not enabled. " + e.getCause().getMessage());
+            LOG.warn("Native vector API was not enabled. {}", e.getCause().getMessage());
           } else {
             throw new AssertionError(e);
           }
@@ -166,10 +167,10 @@ public abstract class VectorizationProvider {
         return provider;
       } catch (UnsupportedOperationException uoe) {
         // not supported because preferred vector size too small or similar
-        LOG.warning("Java vector API was not enabled. " + uoe.getMessage());
+        LOG.warn("Java vector API was not enabled. {}", uoe.getMessage());
         return new DefaultVectorizationProvider();
       } catch (ClassNotFoundException e) {
-        LOG.warning("Java version does not support vector API");
+        LOG.warn("Java version does not support vector API");
         return new DefaultVectorizationProvider();
       } catch (RuntimeException | Error e) {
         throw e;
@@ -177,7 +178,7 @@ public abstract class VectorizationProvider {
         throw new AssertionError(th);
       }
     } else {
-      LOG.warning("You are running with Java 19 or earlier, which do not support the required incubating Vector API. Falling back to slower defaults.");
+      LOG.warn("You are running with Java 19 or earlier, which do not support the required incubating Vector API. Falling back to slower defaults.");
     }
     return new DefaultVectorizationProvider();
   }
@@ -212,7 +213,7 @@ public abstract class VectorizationProvider {
     } catch (
         @SuppressWarnings("unused")
         SecurityException e) {
-      LOG.warning(
+      LOG.warn(
           "SecurityManager denies permission to 'java.vm.info' system property, so state of C2 compiler can't be detected. "
               + "In case of performance issues allow access to this property.");
       return false;

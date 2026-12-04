@@ -15,6 +15,9 @@
  */
 package io.github.jbellis.jvector.vector;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.Linker;
@@ -22,7 +25,6 @@ import java.lang.foreign.SymbolLookup;
 import java.lang.foreign.ValueLayout;
 import java.lang.invoke.MethodHandle;
 import java.util.Optional;
-import java.util.logging.Logger;
 
 /**
  * Sets the BLAS thread count in the native library that netlib loads for JVector's BLAS and LAPACK
@@ -30,7 +32,7 @@ import java.util.logging.Logger;
  * else {@code libblas.so.3}. Opening it again returns the handle netlib uses.
  */
 final class NativeBlasThreads {
-    private static final Logger LOG = Logger.getLogger(NativeBlasThreads.class.getName());
+    private static final Logger LOG = LoggerFactory.getLogger(NativeBlasThreads.class);
     private static final Control CONTROL = find();
 
     private NativeBlasThreads() {
@@ -100,7 +102,7 @@ final class NativeBlasThreads {
         try {
             lookup = SymbolLookup.libraryLookup(library, Arena.global());
         } catch (IllegalArgumentException | UnsupportedOperationException e) {
-            LOG.fine("No native BLAS library " + library + "; BLAS threads follow its own configuration.");
+            LOG.debug("No native BLAS library {}; BLAS threads follow its own configuration.", library);
             return null;
         }
         var linker = Linker.nativeLinker();
@@ -118,10 +120,10 @@ final class NativeBlasThreads {
                         .map(get -> new Control("OpenBLAS process-wide threads",
                                 linker.downcallHandle(set, intToVoid), linker.downcallHandle(get, voidToInt), true))));
         if (control.isEmpty()) {
-            LOG.fine("Native BLAS library " + library + " has no thread-count setting; BLAS threads follow its own configuration.");
+            LOG.debug("Native BLAS library {} has no thread-count setting; BLAS threads follow its own configuration.", library);
             return null;
         }
-        LOG.fine("BLAS threads are set through " + control.get().name + " in " + library);
+        LOG.debug("BLAS threads are set through {} in {}", control.get().name, library);
         return control.get();
     }
 }

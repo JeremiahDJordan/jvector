@@ -33,6 +33,8 @@ import io.github.jbellis.jvector.vector.types.ByteSequence;
 import io.github.jbellis.jvector.vector.types.VectorFloat;
 import io.github.jbellis.jvector.vector.types.VectorTypeSupport;
 import org.agrona.collections.IntHashSet;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.util.Arrays;
@@ -42,7 +44,6 @@ import java.util.SplittableRandom;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.logging.Logger;
 import java.util.stream.IntStream;
 
 import static io.github.jbellis.jvector.quantization.KMeansPlusPlusClusterer.UNWEIGHTED;
@@ -58,7 +59,7 @@ import static java.lang.Math.sqrt;
 public class ProductQuantization implements VectorCompressor<ByteSequence<?>>, Accountable {
     private static final int MAGIC = 0x75EC4012; // JVECTOR, with some imagination
 
-    protected static final Logger LOG = Logger.getLogger(ProductQuantization.class.getName());
+    protected static final Logger LOG = LoggerFactory.getLogger(ProductQuantization.class);
 
     private static final VectorTypeSupport vectorTypeSupport = VectorizationProvider.getInstance().getVectorTypeSupport();
     static final int DEFAULT_CLUSTERS = 256; // number of clusters per subspace = one byte's worth
@@ -1096,7 +1097,7 @@ public class ProductQuantization implements VectorCompressor<ByteSequence<?>>, A
             throw new IllegalArgumentException("Too many PQ clusters: " + clusterCount + " > 256");
         }
         if (clusterCount < 256) {
-            LOG.warning("Using less than 256 PQ clusters will not reduce the memory footprint.");
+            LOG.warn("Using less than 256 PQ clusters will not reduce the memory footprint.");
         }
     }
 

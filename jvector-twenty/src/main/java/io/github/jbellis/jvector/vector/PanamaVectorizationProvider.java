@@ -33,7 +33,7 @@ public class PanamaVectorizationProvider extends VectorizationProvider
 
     public PanamaVectorizationProvider() {
         this.vectorUtilSupport = vectorUtilSupport();
-        LOG.info("Preferred f32 species is " + FloatVector.SPECIES_PREFERRED.vectorBitSize());
+        LOG.info("Preferred f32 species is {}", FloatVector.SPECIES_PREFERRED.vectorBitSize());
         this.vectorTypeSupport = new ArrayVectorProvider();
     }
 
@@ -49,7 +49,7 @@ public class PanamaVectorizationProvider extends VectorizationProvider
             } catch (ClassNotFoundException absent) {
                 // No native module on the class path: use this module's support.
             } catch (ReflectiveOperationException | LinkageError e) {
-                LOG.warning("Panama22VectorUtilSupport is present but failed to load, so PQ decoding uses heap rows: " + e);
+                LOG.warn("Panama22VectorUtilSupport is present but failed to load, so PQ decoding uses heap rows: {}", e.toString());
             }
         }
         return new PanamaVectorUtilSupport();

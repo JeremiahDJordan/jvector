@@ -15,18 +15,19 @@
  */
 package io.github.jbellis.jvector.disk;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.IOException;
 import java.lang.reflect.Constructor;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 /**
  * Factory for creating ReaderSupplier instances.
  */
 public class ReaderSupplierFactory {
-    private static final Logger LOG = Logger.getLogger(ReaderSupplierFactory.class.getName());
+    private static final Logger LOG = LoggerFactory.getLogger(ReaderSupplierFactory.class);
     private static final String MEMORY_SEGMENT_READER_CLASSNAME = "io.github.jbellis.jvector.disk.MemorySegmentReader$Supplier";
     private static final String MMAP_READER_CLASSNAME = "io.github.jbellis.jvector.example.util.MMapReader$Supplier";
 
@@ -51,8 +52,8 @@ public class ReaderSupplierFactory {
                 Constructor<?> ctor = supplierClass.getConstructor(Path.class);
                 return (ReaderSupplier) ctor.newInstance(path);
             } catch (Exception | LinkageError e) {
-                LOG.log(Level.WARNING, "MemorySegmentReaderSupplier not available, falling back to MMapReaderSupplier. Reason: {0}: {1}",
-                        new Object[]{e.getClass().getName(), e.getMessage()});
+                LOG.warn("MemorySegmentReaderSupplier not available, falling back to MMapReaderSupplier. Reason: {}: {}",
+                        e.getClass().getName(), e.getMessage());
             }
         }
 
@@ -63,8 +64,8 @@ public class ReaderSupplierFactory {
             Constructor<?> ctor = supplierClass.getConstructor(Path.class);
             return (ReaderSupplier) ctor.newInstance(path);
         } catch (Exception | LinkageError e) {
-            LOG.log(Level.WARNING, "MMapReaderSupplier not available, falling back to MappedChunkReader. More details available at level FINE.");
-            LOG.log(Level.FINE, "MMapReaderSupplier instantiation exception:", e);
+            LOG.warn("MMapReaderSupplier not available, falling back to MappedChunkReader. More details available at level DEBUG.");
+            LOG.debug("MMapReaderSupplier instantiation exception:", e);
 
             // finally, fall back to MappedChunkReader
             return new MappedChunkReader.Supplier(path);

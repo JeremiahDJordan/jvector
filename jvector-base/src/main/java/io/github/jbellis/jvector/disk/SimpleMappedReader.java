@@ -16,6 +16,8 @@
 
 package io.github.jbellis.jvector.disk;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import sun.misc.Unsafe;
 
 import java.io.IOException;
@@ -25,7 +27,6 @@ import java.nio.ByteOrder;
 import java.nio.MappedByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.file.Path;
-import java.util.logging.Logger;
 
 /**
  * Simple sample implementation of RandomAccessReader.
@@ -33,7 +34,7 @@ import java.util.logging.Logger;
  * Does not handle files above 2 GB.
  */
 public class SimpleMappedReader extends ByteBufferReader {
-    private static final Logger LOG = Logger.getLogger(SimpleMappedReader.class.getName());
+    private static final Logger LOG = LoggerFactory.getLogger(SimpleMappedReader.class);
 
     private static Unsafe getUnsafe() {
         try {
@@ -41,7 +42,7 @@ public class SimpleMappedReader extends ByteBufferReader {
             f.setAccessible(true);
             return (Unsafe) f.get(null);
         } catch (Exception e) {
-            LOG.warning("MappedRandomAccessReader can't acquire needed Unsafe access");
+            LOG.warn("MappedRandomAccessReader can't acquire needed Unsafe access");
             return null;
         }
     }

@@ -17,6 +17,8 @@ package io.github.jbellis.jvector.util;
 
 import io.github.jbellis.jvector.graph.GraphIndexBuilder;
 import io.github.jbellis.jvector.quantization.ProductQuantization;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.Closeable;
 import java.io.InputStream;
@@ -30,8 +32,6 @@ import java.util.Set;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -60,7 +60,7 @@ import java.util.regex.Pattern;
  * tracks it) is visible to an operator who expected the old value.
  */
 public class PhysicalCoreExecutor implements Closeable {
-    private static final Logger LOG = Logger.getLogger(PhysicalCoreExecutor.class.getName());
+    private static final Logger LOG = LoggerFactory.getLogger(PhysicalCoreExecutor.class);
 
     /** How long to wait on a best-effort OS probe subprocess before giving up.
      * An early exit (failed probe) won't take this long, but we keep a longer window to avoid spurrious
@@ -158,10 +158,9 @@ public class PhysicalCoreExecutor implements Closeable {
                         "jvector.physical_core_count must be >= 1, got: " + override);
             }
             // Trust the operator: the property exists precisely to correct a wrong availableProcessors().
-            LOG.log(Level.INFO,
-                    "PhysicalCoreExecutor: using {0} worker threads, set explicitly via the "
-                            + "jvector.physical_core_count system property (availableProcessors={1}).",
-                    new Object[]{override, logical});
+            LOG.info("PhysicalCoreExecutor: using {} worker threads, set explicitly via the "
+                    + "jvector.physical_core_count system property (availableProcessors={}).",
+                    override, logical);
             return override;
         }
 
@@ -181,18 +180,15 @@ public class PhysicalCoreExecutor implements Closeable {
                     + "; OS topology probe unavailable)";
         }
 
-        LOG.log(Level.INFO,
-                "PhysicalCoreExecutor: using {0} worker threads, determined by {1}.",
-                new Object[]{selected, method});
+        LOG.info("PhysicalCoreExecutor: using {} worker threads, determined by {}.", selected, method);
 
         // Auto-sizing now diverges from the pre-probe default; make that loud so an operator who
         // expected the old thread count (and the throughput that came with it) can pin it deliberately.
         if (selected != legacyHeuristic) {
-            LOG.log(Level.WARNING,
-                    "PhysicalCoreExecutor: previous auto-sized worker threads on this node would have been {0}, "
-                            + "but aligning to cores now sets them to {1}. "
-                            + "Set the jvector.physical_core_count system property to override.",
-                    new Object[]{legacyHeuristic, selected});
+            LOG.warn("PhysicalCoreExecutor: previous auto-sized worker threads on this node would have been {}, "
+                    + "but aligning to cores now sets them to {}. "
+                    + "Set the jvector.physical_core_count system property to override.",
+                    legacyHeuristic, selected);
         }
 
         return selected;

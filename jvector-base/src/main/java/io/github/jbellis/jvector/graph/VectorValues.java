@@ -18,9 +18,10 @@ package io.github.jbellis.jvector.graph;
 
 import io.github.jbellis.jvector.annotations.Experimental;
 import io.github.jbellis.jvector.util.ExplicitThreadLocal;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.function.Supplier;
-import java.util.logging.Logger;
 
 /**
  * Common super-interface for random access to vectors by dense ordinal.
@@ -31,7 +32,7 @@ import java.util.logging.Logger;
  */
 @Experimental
 public interface VectorValues<V> {
-    Logger LOG = Logger.getLogger(VectorValues.class.getName());
+    Logger LOG = LoggerFactory.getLogger(VectorValues.class);
 
     /** Return the number of vector values. */
     int size();
@@ -88,7 +89,7 @@ public interface VectorValues<V> {
         }
 
         if (this instanceof AutoCloseable) {
-            LOG.warning("VectorValues is shared and implements AutoCloseable; close the supplier returned by threadLocalSupplier() to release per-thread copies");
+            LOG.warn("VectorValues is shared and implements AutoCloseable; close the supplier returned by threadLocalSupplier() to release per-thread copies");
         }
         var tl = ExplicitThreadLocal.withInitial(this::copy);
         return new ThreadLocalCopies<>(tl);
